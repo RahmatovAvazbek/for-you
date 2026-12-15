@@ -21,6 +21,12 @@ input,textarea,select{width:100%;margin-bottom:8px}button{cursor:pointer}
 nav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
 .c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 small{color:var(--soft)}section{display:none}section.v{display:block}
+.sky{overflow:hidden}.hint{font-size:.8rem;color:var(--soft);margin:6px 4px}
+.miss{font-size:30px;text-shadow:0 0 12px currentColor,0 0 26px currentColor;animation:pl 2.4s ease-in-out infinite alternate}
+@keyframes pl{from{transform:scale(.85)}to{transform:scale(1.2)}}
+.shoot{position:absolute;top:8%;left:-25%;width:90px;height:2px;background:linear-gradient(90deg,transparent,#fff);transform:rotate(25deg);animation:sh 1.3s ease-out forwards;pointer-events:none}
+@keyframes sh{to{left:110%;top:62%;opacity:0}}
+@media(prefers-reduced-motion:reduce){.miss{animation:none}}
 </style>
 </head>
 <body>
@@ -34,8 +40,11 @@ small{color:var(--soft)}section{display:none}section.v{display:block}
 </div></div>
 <main hidden>
 <h1 id="title"></h1><p class="big" id="days"></p>
+<div class="c" id="bn" hidden></div>
 <div class="sky" id="sky"></div>
 <div class="c" id="pop" hidden></div>
+<p class="hint">Osmondagi yulduzlarni bosing: har biri yozilgan xat yoki bir sog‘inch. Yirik yorqin yulduzlar “sog‘indim” belgilari: oltin rang Avazbekniki, pushti rang Kumushoyniki.</p>
+<button class="go" id="missb">Seni sog‘indim ♥</button> <small id="mst" role="status"></small>
 <nav id="nav"></nav>
 <section id="s0"><div id="letter"></div><h2>Seni nega sevaman</h2><div class="c big" id="why">Tugmani bosing</div><button class="go" id="whyb">Yana bitta sabab</button></section>
 <section id="s1"><h2>Bizning hikoyamiz</h2><div id="story"></div></section>
@@ -55,7 +64,7 @@ const URL_='https://zqpmljizhpoqghwzkkjm.supabase.co';
 const KEY='sb_publishable_53wY9WSJqK3we1E6aPNnww_8hEAzBYO';
 const $=i=>document.getElementById(i);
 const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x||'';if(c)e.className=c;return e};
-let sb,notes=[];
+let sb,notes=[],misses=[],me='';
 try{sb=supabase.createClient(URL_,KEY,{auth:{persistSession:false}})}catch(e){$('gm').textContent='Sayt hali sozlanmagan.'}
 $('pw').oninput=()=>$('shade').style.transform='translateX('+Math.min(72,14+$('pw').value.length*8)+'px)';
 async function enter(){
@@ -65,7 +74,7 @@ $('in').disabled=false;
 if(error){$('gm').textContent='Deraza ochilmadi: '+error.message;return}
 const r=await sb.from('content').select('*').order('id');
 if(r.error){$('gm').textContent='Ma’lumot yuklanmadi. Qayta urinib ko‘ring.';return}
-fill(r.data);$('gate').hidden=true;document.querySelector('main').hidden=false;load()}
+me=$('lg').value.trim().toLowerCase();fill(r.data);$('gate').hidden=true;document.querySelector('main').hidden=false;await load();banner()}
 $('in').onclick=enter;$('pw').onkeydown=e=>{if(e.key=='Enter')enter()};
 function fill(rows){
 const of=k=>rows.filter(r=>r.kind==k);
@@ -81,16 +90,23 @@ const head=n=>n.type+' · '+name(n.who)+', '+new Date(n.created_at).toLocaleDate
 async function load(){
 const r=await sb.from('notes').select('*').order('created_at');
 if(r.error){$('st').textContent='Daftar ochilmadi. Qayta kiring.';return}
-notes=r.data;render()}
+notes=r.data;const m=await sb.from('misses').select('*').order('created_at');if(!m.error)misses=m.data;render()}
 async function run(q){const {error}=await q;$('st').textContent=error?'Bajarilmadi, qayta urinib ko‘ring.':'';if(!error)await load();return !error}
 function render(){
 $('pop').hidden=true;
-$('sky').replaceChildren(...notes.slice(-60).map((n,i)=>{const s=el('button','✦','star');s.style.color=n.who=='avazbek'?'#dfe3f0':'#f29ab5';s.style.left=(8+(i*61.8)%80)+'%';s.style.top=(30+(i*37)%55)+'%';s.setAttribute('aria-label',head(n));s.onclick=()=>{$('pop').hidden=false;$('pop').textContent=head(n)+'\n'+n.body+(n.reply?'\n\nJavob: '+n.reply:'')};return s}));
+$('sky').replaceChildren(...missStars(),...notes.slice(-60).map((n,i)=>{const s=el('button','✦','star');s.style.color=n.who=='avazbek'?'#dfe3f0':'#f29ab5';s.style.left=(8+(i*61.8)%80)+'%';s.style.top=(30+(i*37)%55)+'%';s.setAttribute('aria-label',head(n));s.onclick=()=>{$('pop').hidden=false;$('pop').textContent=head(n)+'\n'+n.body+(n.reply?'\n\nJavob: '+n.reply:'')};return s}));
 $('list').replaceChildren(...[...notes].reverse().map(n=>{const c=el('div','','c');c.append(el('small',head(n)),el('div',n.body));
 if(n.type=='Savol'){if(n.reply)c.append(el('div','Javob: '+n.reply));else{const i=el('input'),b=el('button','Javob berish');i.placeholder='Javobingiz';b.onclick=()=>{if(i.value.trim())run(sb.from('notes').update({reply:i.value.trim()}).eq('id',n.id))};c.append(i,b)}}
 const x=el('button','O‘chirish');let armed;x.onclick=()=>{if(!armed){armed=1;x.textContent='Rostdan o‘chirilsinmi?';return}run(sb.from('notes').delete().eq('id',n.id))};c.append(el('div'),x);return c}))}
 $('save').onclick=async()=>{const body=$('text').value.trim();if(!body)return;$('save').disabled=true;if(await run(sb.from('notes').insert({type:$('type').value,body})))$('text').value='';$('save').disabled=false};
 $('dl').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([notes.map(n=>head(n)+'\n'+n.body+(n.reply?'\nJavob: '+n.reply:'')).join('\n\n')]));a.download='daftar.txt';a.click()};
+const when=t=>new Date(t).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'});
+function missStars(){return misses.slice(-40).map(m=>{const s=el('button','✸','star miss');s.style.color=m.who=='avazbek'?'#ffd479':'#ff5c93';s.style.left=(10+(m.id*47)%78)+'%';s.style.top=(16+(m.id*29)%62)+'%';const t=name(m.who)+' sizni sog‘ingan edi · '+when(m.created_at);s.setAttribute('aria-label',t);s.onclick=()=>{$('pop').hidden=false;$('pop').textContent=t+' ♥'};return s})}
+function banner(){const o=[...misses].reverse().find(m=>m.who!=me);if(!o)return;$('bn').hidden=false;$('bn').textContent=name(o.who)+' sizni oxirgi marta '+when(o.created_at)+' da sog‘ingan ♥'}
+let lastMiss=0;
+$('missb').onclick=async()=>{if(Date.now()-lastMiss<5000){$('mst').textContent='Sal kuting, yulduz yo‘lda...';return}lastMiss=Date.now();
+const {error}=await sb.from('misses').insert({});if(error){$('mst').textContent='Yulduz uchmadi, qayta urinib ko‘ring.';return}
+await load();const s=el('i','','shoot');s.onanimationend=()=>s.remove();$('sky').append(s);$('mst').textContent='Yulduz osmonga qo‘shildi. U saytga kirganda uni ko‘radi.'};
 const tabs=['Sizga','Hikoyamiz','Daftar','O‘yinlar','Xatlar'];
 const show=n=>tabs.forEach((_,i)=>{$('s'+i).className=i==n?'v':'';$('nav').children[i].className=i==n?'on':''});
 tabs.forEach((t,i)=>{const b=el('button',t);b.onclick=()=>{show(i);if(i==2)load()};$('nav').append(b)});show(0);
