@@ -16,6 +16,7 @@ button,select,textarea,input{font:inherit;color:var(--ink);background:var(--card
 input,textarea,select{width:100%;margin-bottom:8px}button{cursor:pointer}
 .go,.on{background:var(--rose);color:#2a0f20}
 .sky{position:relative;height:300px;border-radius:160px 160px 20px 20px;background:radial-gradient(circle at 50% 30%,#35306e,#0d0c26)}
+.sky::before{content:'';position:absolute;left:50%;top:34px;width:64px;height:64px;margin-left:-32px;border-radius:50%;box-shadow:-16px 8px 0 0 #dfe3f0;transform:translateX(12px)}
 .star{position:absolute;background:none;border:0;padding:4px;font-size:22px}
 nav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
 .c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
