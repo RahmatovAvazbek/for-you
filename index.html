@@ -101,7 +101,7 @@ const x=el('button','O‘chirish');let armed;x.onclick=()=>{if(!armed){armed=1;x
 $('save').onclick=async()=>{const body=$('text').value.trim();if(!body)return;$('save').disabled=true;if(await run(sb.from('notes').insert({type:$('type').value,body})))$('text').value='';$('save').disabled=false};
 $('dl').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([notes.map(n=>head(n)+'\n'+n.body+(n.reply?'\nJavob: '+n.reply:'')).join('\n\n')]));a.download='daftar.txt';a.click()};
 const when=t=>new Date(t).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'});
-function missStars(){return misses.slice(-40).map(m=>{const s=el('button','✸','star miss');s.style.color=m.who=='avazbek'?'#ffd479':'#ff5c93';s.style.left=(10+(m.id*47)%78)+'%';s.style.top=(16+(m.id*29)%62)+'%';const t=name(m.who)+' sizni sog‘ingan edi · '+when(m.created_at);s.setAttribute('aria-label',t);s.onclick=()=>{$('pop').hidden=false;$('pop').textContent=t+' ♥'};return s})}
+function missStars(){return misses.filter(m=>Date.now()-new Date(m.created_at)<864e5).slice(-40).map(m=>{const s=el('button','✸','star miss');s.style.color=m.who=='avazbek'?'#ffd479':'#ff5c93';s.style.left=(10+(m.id*47)%78)+'%';s.style.top=(16+(m.id*29)%62)+'%';const t=name(m.who)+' sizni sog‘ingan edi · '+when(m.created_at);s.setAttribute('aria-label',t);s.onclick=()=>{$('pop').hidden=false;$('pop').textContent=t+' ♥'};return s})}
 function banner(){const o=[...misses].reverse().find(m=>m.who!=me);if(!o)return;$('bn').hidden=false;$('bn').textContent=name(o.who)+' sizni oxirgi marta '+when(o.created_at)+' da sog‘ingan ♥'}
 let lastMiss=0;
 $('missb').onclick=async()=>{if(Date.now()-lastMiss<5000){$('mst').textContent='Sal kuting, yulduz yo‘lda...';return}lastMiss=Date.now();
