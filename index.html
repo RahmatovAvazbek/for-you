@@ -50,8 +50,8 @@ small{color:var(--soft)}section{display:none}section.v{display:block}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // Shu ikki qatorni o‘zingiznikiga almashtiring
-const URL_='https://supabase.com/dashboard/project/zqpmljizhpoqghwzkkjmL';
-const KEY='sb_publishable_53wY9WSJqK3we1E6aPNnww_8hEAzBYO';
+const URL_='SUPABASE_URL';
+const KEY='SUPABASE_PUBLISHABLE_KEY';
 const $=i=>document.getElementById(i);
 const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x||'';if(c)e.className=c;return e};
 let sb,notes=[];
@@ -61,10 +61,10 @@ async function enter(){
 if(!sb)return;$('in').disabled=true;$('gm').textContent='Ochilmoqda...';
 const {error}=await sb.auth.signInWithPassword({email:$('lg').value.trim().toLowerCase()+'@example.com',password:$('pw').value});
 $('in').disabled=false;
-if(error){$('gm').textContent='Deraza ochilmadi. Yana urinib ko‘ring.';return}
+if(error){$('gm').textContent='Deraza ochilmadi: '+error.message;return}
 const r=await sb.from('content').select('*').order('id');
 if(r.error){$('gm').textContent='Ma’lumot yuklanmadi. Qayta urinib ko‘ring.';return}
-sb.rpc('ping_login');fill(r.data);$('gate').hidden=true;document.querySelector('main').hidden=false;load()}
+fill(r.data);$('gate').hidden=true;document.querySelector('main').hidden=false;load()}
 $('in').onclick=enter;$('pw').onkeydown=e=>{if(e.key=='Enter')enter()};
 function fill(rows){
 const of=k=>rows.filter(r=>r.kind==k);
